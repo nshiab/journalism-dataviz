@@ -1,4 +1,4 @@
-**Journalism Dataviz v1.0.30**
+**Journalism Dataviz v1.0.31**
 
 ***
 
