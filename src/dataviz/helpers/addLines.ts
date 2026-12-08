@@ -10,7 +10,7 @@ export default function addLines(
     height: number;
   },
 ) {
-  const chartValues: { x: number; y: number }[] = [];
+  const bins = new Map<number, { sum: number; count: number }>();
   for (let i = 0; i < data.length; i++) {
     const xIndexRaw = Math.round((i / (data.length - 1)) * options.width);
     const xIndex = Math.min(xIndexRaw, options.width - 1);
@@ -27,37 +27,24 @@ export default function addLines(
     }
     const yIndex = Math.min(yIndexRaw, options.height - 1);
 
-    chartValues.push({ x: xIndex, y: yIndex });
+    const bin = bins.get(xIndex);
+    if (bin) {
+      bin.sum += yIndex;
+      bin.count++;
+    } else {
+      bins.set(xIndex, { sum: yIndex, count: 1 });
+    }
   }
 
-  const avgValues: { x: number; y: number | null }[] = [];
+  const avgValues: { y: number | null }[] = [];
+  let previousY: number | null = null;
   for (let x = 0; x < options.width; x++) {
-    const values = chartValues.filter((d) => d.x === x).map((d) => d.y);
-    pushAvgValue(avgValues, values, x, options);
+    const bin = bins.get(x);
+    if (bin) previousY = Math.min(Math.round(bin.sum / bin.count), options.height - 1);
+    avgValues.push({ y: previousY });
   }
-
-  fillEmpty(avgValues);
 
   drawLine(avgValues, chartData, color, options);
-}
-
-function pushAvgValue(
-  avgValues: { x: number; y: number | null }[],
-  values: number[],
-  x: number,
-  options: { height: number },
-) {
-  if (values.length === 0) {
-    avgValues.push({
-      x: x,
-      y: null,
-    });
-  } else {
-    avgValues.push({
-      x: x,
-      y: Math.min(Math.round(values.reduce((a, b) => a + b) / values.length), options.height - 1),
-    });
-  }
 }
 
 function draw(
@@ -91,19 +78,8 @@ function draw(
   }
 }
 
-function fillEmpty(avgValues: { x: number; y: number | null }[]) {
-  let prevY = null;
-  for (let x = 0; x < avgValues.length; x++) {
-    if (avgValues[x].y === null) {
-      avgValues[x].y = prevY;
-    } else {
-      prevY = avgValues[x].y;
-    }
-  }
-}
-
 function drawLine(
-  avgValues: { x: number; y: number | null }[],
+  avgValues: { y: number | null }[],
   chartData: string[][],
   color: string,
   options: { width: number; height: number },

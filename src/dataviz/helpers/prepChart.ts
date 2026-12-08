@@ -49,8 +49,18 @@ export default function prepChart(
   const fixedScales = options.fixedScales ?? false;
 
   if (typeof smallMultiples === "string") {
-    const categories = Array.from(new Set(data.map((d) => d[smallMultiples])));
-    const colors = getColors(categories);
+    const groups = new Map<unknown, { [key: string]: unknown }[]>();
+    for (const row of data) {
+      const category = row[smallMultiples];
+      let rows = groups.get(category);
+      if (!rows) {
+        rows = [];
+        groups.set(category, rows);
+      }
+      // The previous strict-equality grouping left the NaN panel empty.
+      if (!Number.isNaN(category)) rows.push(row);
+    }
+    const colors = getColors(Array.from(groups.keys()));
 
     const allLabelsX: string[] = [];
 
@@ -69,11 +79,11 @@ export default function prepChart(
     }
 
     const allCharts = colors?.map((c) => {
-      const dataFiltered = data.filter((d) => d[smallMultiples] === c.category);
-      const bounds = sharedBounds ?? getAxisBounds(dataFiltered, x, y);
+      const panelData = groups.get(c.category) ?? [];
+      const bounds = sharedBounds ?? getAxisBounds(panelData, x, y);
 
       const categoryLabel = String(c.category);
-      const { chart, xLabels } = drawChart(type, drawFunction, dataFiltered, x, y, c.color, {
+      const { chart, xLabels } = drawChart(type, drawFunction, panelData, x, y, c.color, {
         title: c.category ? categoryLabel : undefined,
         width: Math.round(width / smallMultiplesPerRow),
         height: height,
