@@ -31,7 +31,7 @@ export default function makeBars<T extends Record<string, unknown>, K extends ke
   const chartData = [];
 
   let labelsData = data.map((d) => formatLabels(d[labels]));
-  const maxLength = Math.max(...labelsData.map((d) => d.length));
+  const maxLength = labelsData.reduce((max, label) => Math.max(max, label.length), -Infinity);
   labelsData = labelsData.map((d) => d.padStart(maxLength, " "));
 
   const valuesData = data.map((d) => {
@@ -41,7 +41,7 @@ export default function makeBars<T extends Record<string, unknown>, K extends ke
       throw new Error(`${String(d[values])} is not a number`);
     }
   });
-  const maxVal = Math.max(...valuesData);
+  const maxVal = valuesData.reduce((max, value) => Math.max(max, value), -Infinity);
   const sumVal = valuesData.reduce((acc, d) => acc + d, 0);
 
   const grey = "\x1b[90m";

@@ -54,28 +54,7 @@ export default function prepChart(
 
     const allLabelsX: string[] = [];
 
-    let xMin: number;
-    let xMax: number;
-    let yMin: number;
-    let yMax: number;
-
-    // min and max values for the whole data
-    if (fixedScales) {
-      const xValues = data.map((d) => {
-        const val = d[x];
-        return val instanceof Date ? val.getTime() : number(val);
-      });
-      xMin = Math.min(...xValues);
-      xMax = Math.max(...xValues);
-
-      const yValues = data.map((d) => number(d[y]));
-      yMin = Math.min(...yValues);
-      yMax = Math.max(...yValues);
-
-      if (xMin === undefined || xMax === undefined || yMin === undefined || yMax === undefined) {
-        throw new Error("The min or max value is undefined.");
-      }
-    }
+    const sharedBounds = fixedScales ? getAxisBounds(data, x, y) : undefined;
 
     if (data.length > Math.round(width / smallMultiplesPerRow)) {
       if (type === "line") {
@@ -91,20 +70,7 @@ export default function prepChart(
 
     const allCharts = colors?.map((c) => {
       const dataFiltered = data.filter((d) => d[smallMultiples] === c.category);
-
-      // The min and max values for each small multiple
-      if (!fixedScales) {
-        const xValues = dataFiltered.map((d) => {
-          const val = d[x];
-          return val instanceof Date ? val.getTime() : number(val);
-        });
-        xMin = Math.min(...xValues);
-        xMax = Math.max(...xValues);
-
-        const yValues = dataFiltered.map((d) => number(d[y]));
-        yMin = Math.min(...yValues);
-        yMax = Math.max(...yValues);
-      }
+      const bounds = sharedBounds ?? getAxisBounds(dataFiltered, x, y);
 
       const categoryLabel = String(c.category);
       const { chart, xLabels } = drawChart(type, drawFunction, dataFiltered, x, y, c.color, {
@@ -113,10 +79,7 @@ export default function prepChart(
         height: height,
         formatX: formatX,
         formatY: formatY,
-        xMin,
-        xMax,
-        yMin,
-        yMax,
+        ...bounds,
       });
       allLabelsX.push(...xLabels);
       return chart;
@@ -148,20 +111,7 @@ export default function prepChart(
 
     console.log(`\n${chartString}\n`);
   } else {
-    const xValues = data.map((d) => {
-      const val = d[x];
-      return val instanceof Date ? val.getTime() : number(val);
-    });
-    const xMin = Math.min(...xValues);
-    const xMax = Math.max(...xValues);
-
-    const yValues = data.map((d) => number(d[y]));
-    const yMin = Math.min(...yValues);
-    const yMax = Math.max(...yValues);
-
-    if (xMin === undefined || xMax === undefined || yMin === undefined || yMax === undefined) {
-      throw new Error("The min or max value is undefined.");
-    }
+    const bounds = getAxisBounds(data, x, y);
 
     if (data.length > width) {
       if (type === "line") {
@@ -180,16 +130,32 @@ export default function prepChart(
       formatY: formatY,
       width: width,
       height: height,
-      xMin,
-      xMax,
-      yMin,
-      yMax,
+      ...bounds,
     });
 
     const chartString = chart.map((d) => d.join("")).join("\n");
 
     console.log(`${chartString}`);
   }
+}
+
+function getAxisBounds(data: { [key: string]: unknown }[], x: string, y: string) {
+  let xMin = Infinity;
+  let xMax = -Infinity;
+  let yMin = Infinity;
+  let yMax = -Infinity;
+
+  for (const row of data) {
+    const value = row[x];
+    const xValue = value instanceof Date ? value.getTime() : number(value);
+    const yValue = number(row[y]);
+    xMin = Math.min(xMin, xValue);
+    xMax = Math.max(xMax, xValue);
+    yMin = Math.min(yMin, yValue);
+    yMax = Math.max(yMax, yValue);
+  }
+
+  return { xMin, xMax, yMin, yMax };
 }
 
 function number(value: unknown): number {
