@@ -23,6 +23,14 @@ journalist and senior data producer for [CBC News](https://www.cbc.ca/news).
 npm install @nshiab/journalism-dataviz
 ```
 
+If you use Observable Plot with `saveChart`, install Plot in your project too.
+
+```sh
+npm install @observablehq/plot
+```
+
+You can draw terminal charts with Dataviz alone.
+
 ```ts
 import { logBarChart } from "@nshiab/journalism-dataviz";
 
@@ -761,9 +769,10 @@ console.log(rewoundFeature);
 
 > **saveChart**\<`T`\>(`data`, `chart`, `path`, `options?`): `Promise`\<`void`\>
 
-Defined in: [saveChart.ts:53](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L53)
+Defined in: [saveChart.ts:54](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L54)
 
 Saves an [Observable Plot](https://github.com/observablehq/plot) chart or map as a PNG or SVG file.
+Install Observable Plot separately with `npm install @observablehq/plot` to run the examples.
 The chart function can return an SVG or HTML element directly or through a promise.
 The rendering environment remains available until the chart function finishes.
 Concurrent saves are processed one at a time to protect that environment.

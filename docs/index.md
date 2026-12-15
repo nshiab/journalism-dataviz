@@ -23,6 +23,14 @@ journalist and senior data producer for [CBC News](https://www.cbc.ca/news).
 npm install @nshiab/journalism-dataviz
 ```
 
+If you use Observable Plot with `saveChart`, install Plot in your project too.
+
+```sh
+npm install @observablehq/plot
+```
+
+You can draw terminal charts with Dataviz alone.
+
 ```ts
 import { logBarChart } from "@nshiab/journalism-dataviz";
 
