@@ -1,6 +1,3 @@
-import { createCanvas } from "@napi-rs/canvas";
-import { parseHTML } from "linkedom";
-import { Resvg } from "@resvg/resvg-js";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import escapeXmlTest from "../helpers/escapeXmlTest.ts";
@@ -66,6 +63,12 @@ async function renderChart<T>(
   path: string,
   options: { style?: string; dark?: boolean },
 ): Promise<void> {
+  const extension = path.split(".").pop()?.toLowerCase();
+  const [{ createCanvas }, { parseHTML }, resvgModule] = await Promise.all([
+    import("@napi-rs/canvas"),
+    import("linkedom"),
+    extension === "png" ? import("@resvg/resvg-js") : undefined,
+  ]);
   const { document, window, Node, Element, HTMLElement, SVGElement, CustomEvent } = parseHTML(
     "<!DOCTYPE html><html><body></body></html>",
   );
@@ -391,15 +394,13 @@ async function renderChart<T>(
 
     masterSvg = masterSvg.replaceAll("xlink:href", "href");
 
-    const extension = path.split(".").pop()?.toLowerCase();
-
     if (extension === "svg") {
       if (!existsSync(dirname(path))) {
         mkdirSync(dirname(path), { recursive: true });
       }
       writeFileSync(path, masterSvg);
-    } else if (extension === "png") {
-      const resvg = new Resvg(masterSvg, {
+    } else if (resvgModule) {
+      const resvg = new resvgModule.Resvg(masterSvg, {
         fitTo: { mode: "width", value: chartWidth * 2 },
         font: {
           loadSystemFonts: true,
