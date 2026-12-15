@@ -1,8 +1,8 @@
-[**Journalism Dataviz v1.0.32**](index.md)
+[**Journalism Dataviz v1.0.33**](index.md)
 
 ***
 
-# Journalism Dataviz v1.0.32
+# Journalism Dataviz v1.0.33
 
 ## Dataviz
 
