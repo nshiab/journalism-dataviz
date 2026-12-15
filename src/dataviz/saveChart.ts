@@ -8,6 +8,7 @@ import serializeChartRendering from "../helpers/serializeChartRendering.ts";
 
 /**
  * Saves an [Observable Plot](https://github.com/observablehq/plot) chart or map as a PNG or SVG file.
+ * Install Observable Plot separately with `npm install @observablehq/plot` to run the examples.
  * The chart function can return an SVG or HTML element directly or through a promise.
  * The rendering environment remains available until the chart function finishes.
  * Concurrent saves are processed one at a time to protect that environment.

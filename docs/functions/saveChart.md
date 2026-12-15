@@ -8,9 +8,10 @@
 
 > **saveChart**\<`T`\>(`data`, `chart`, `path`, `options?`): `Promise`\<`void`\>
 
-Defined in: [saveChart.ts:53](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L53)
+Defined in: [saveChart.ts:54](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L54)
 
 Saves an [Observable Plot](https://github.com/observablehq/plot) chart or map as a PNG or SVG file.
+Install Observable Plot separately with `npm install @observablehq/plot` to run the examples.
 The chart function can return an SVG or HTML element directly or through a promise.
 The rendering environment remains available until the chart function finishes.
 Concurrent saves are processed one at a time to protect that environment.
